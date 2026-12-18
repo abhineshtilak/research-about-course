@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Chosen Palette: Warm Stone Neutrals with Deep Slate, Indigo-Blue, Calm Teal, and Amber Accents -->
+  <!-- Application Structure Plan: A non-linear, five-tab executive SPA (Executive Overview, Top 20 Explorer, Salary & CTC Lab, Top 10 Deep Dive, Curricula & Roadmap) with a sticky top navigation bar. This structure separates high-level labour-market context from granular course screening, makes the crucial CTC-to-in-hand pay gap interactive, lets decision-makers compare and inspect individual roles without scrolling through dense prose, and groups the Top 5 curricula alongside the three-tier investment plan for actionable CSR governance. -->
+  <!-- Visualization & Content Choices: Report Macro Stats -> Inform -> KPI Cards + Horizontal Bar Chart (Chart.js) -> Dynamic hover tooltips -> Quick synthesis of 2026 Delhi NCR market shifts. Top 10 Scores & Salary Ranges -> Compare -> Interactive Bar Chart & Range Bar Chart (Chart.js) -> Click/filter updates -> Highlights employment-first scoring vs. pay benchmarks. Top 20 Matrix -> Organize -> Filterable/Sortable HTML Table with JS -> Search, Sector, Eligibility, and Confidence filters -> Enables rapid cross-sector screening. CTC vs. In-Hand Math -> Explore/Inform -> Interactive Range Slider + Dynamic Breakdown Card -> Real-time recalculation of EPF/ESIC deductions -> Visualizes why ₹2.85 LPA+ CTC is required for ₹20k+ in-hand. Curricula & Investment Tiers -> Organize -> Tabbed HTML/CSS grids & structured cards -> Click switching -> Streamlines execution planning. Confirmation: Canvas-based Chart.js only, HTML/CSS/Unicode visuals only; NO SVG graphics and NO Mermaid JS used. -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nokia Youth Employability Programme — Delhi NCR Research Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #fafaf9;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 300px;
+      max-height: 400px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 340px;
+      }
+    }
+    .tab-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+    }
+    .curriculum-tab.active {
+      background-color: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm tracking-tight shrink-0">N</div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Delhi NCR Youth Employability Research</h1>
+            <p class="text-xs text-stone-500">Nokia CSR Initiative · 3–4 Month Courses · ₹20,000+ Target</p>
+          </div>
+        </div>
+        <nav id="mainNav" class="flex flex-wrap gap-1.5" aria-label="Primary Navigation">
+          <button data-tab="overview" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Overview</button>
+          <button data-tab="top20" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Top 20 Matrix</button>
+          <button data-tab="salary" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Salary & CTC Lab</button>
+          <button data-tab="deepdive" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Top 10 Deep Dive</button>
+          <button data-tab="roadmap" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Curricula & Plan</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <section id="tab-overview" class="tab-panel fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="max-w-3xl">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-semibold mb-3">● Evidence-Based 2026 Market Analysis</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Bypass Saturated Coding Tracks. Fund High-Absorption Commercial, IT Support, RCM & Operations Roles.</h2>
+            <p class="mt-2 text-sm sm:text-base text-stone-600 leading-relaxed">
+              This executive overview synthesizes late-2026 Delhi NCR labour-market evidence across nine industries. Evaluated on an employment-first 100-point rubric—where Nokia ecosystem alignment carries only a 5-point weight—the highest-potential 3–4 month courses are anchored in verified fresher demand rather than popular tech hype. Use the charts below to compare the Top 10 scores and India's HY2 2026 hiring intent.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2 shrink-0 bg-stone-50 border border-stone-200 rounded-xl p-4 min-w-[230px]">
+            <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Launch Immediately Top 3</div>
+            <div class="text-sm font-bold text-slate-900">1. Inside Sales & CRM <span class="text-teal-700 font-semibold">(86.5)</span></div>
+            <div class="text-sm font-bold text-slate-900">2. IT Support / L1 Desk <span class="text-teal-700 font-semibold">(86.0)</span></div>
+            <div class="text-sm font-bold text-slate-900">3. US Healthcare RCM <span class="text-teal-700 font-semibold">(82.0)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+          <div class="text-xs font-medium text-stone-500">Delhi NCR Fresher Share</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">19%</div>
+          <div class="text-xs text-teal-700 mt-1 font-medium">Largest hub in India (foundit Jul 2026)</div>
+        </div>
+        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+          <div class="text-xs font-medium text-stone-500">Entry-Level IT YoY Change</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-rose-700 mt-1">−25%</div>
+          <div class="text-xs text-stone-600 mt-1">Share fell 32% → 24% (2025 to 2026)</div>
+        </div>
+        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+          <div class="text-xs font-medium text-stone-500">Internship-Free Openings</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-amber-700 mt-1">42%</div>
+          <div class="text-xs text-stone-600 mt-1">~60% prefer prior internship/projects</div>
+        </div>
+        <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+          <div class="text-xs font-medium text-stone-500">Overall Employability</div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-blue-700 mt-1">56.35%</div>
+          <div class="text-xs text-stone-600 mt-1">Women (54%) lead Men (51.5%)</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm flex flex-col">
+          <div class="mb-3">
+            <h3 class="text-base font-bold text-slate-900">Top 10 Courses: Weighted Score (/100)</h3>
+            <p class="text-xs text-stone-500 mt-0.5">Scored on NCR demand (20), fresher availability (20), ₹20k+ salary (15), 3–4 mo feasibility (15), accessibility (10), placement prob. (10), growth (5), Nokia fit (5). Hover bars for details.</p>
+          </div>
+          <div class="chart-container">
+            <canvas id="top10ScoreChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm flex flex-col">
+          <div class="mb-3">
+            <h3 class="text-base font-bold text-slate-900">HY2 2026 Fresher Hiring Intent by Sector (%)</h3>
+            <p class="text-xs text-stone-500 mt-0.5">TeamLease EdTech survey (1,097 employers, Jul–Dec 2026). Overall fresher hiring intent stands at 75%. Compare non-IT surge against muted traditional telecom/media intent.</p>
+          </div>
+          <div class="chart-container">
+            <canvas id="sectorIntentChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <div class="text-xs font-bold text-amber-900 uppercase tracking-wide mb-1">⚠ Evidence Caveat 1: Portal Noise</div>
+          <p class="text-xs text-amber-900/90 leading-relaxed">Broad Naukri "fresher" URLs heavily inflate counts (e.g., 49,026 Delhi Digital Marketing vs. realistic local roles; 9,785 Medical Billing noise). This report flags unenumerated cross-portal metrics rather than inventing numbers.</p>
+        </div>
+        <div class="bg-stone-100 border border-stone-200 rounded-xl p-4">
+          <div class="text-xs font-bold text-slate-900 uppercase tracking-wide mb-1">⚖ Evidence Caveat 2: NCAHP Act</div>
+          <p class="text-xs text-stone-700 leading-relaxed">Clinical allied-health courses (dialysis, OT, MLT, EMT) require accredited multi-semester hospital curricula under the NCAHP Act and cannot legally be compressed into 3–4 months. Only Healthcare ITES (RCM/Billing) qualifies.</p>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+          <div class="text-xs font-bold text-blue-900 uppercase tracking-wide mb-1">₹ Evidence Caveat 3: CTC vs. In-Hand</div>
+          <p class="text-xs text-blue-900/90 leading-relaxed">A ₹2.40 LPA CTC (₹20,000/mo CTC) yields only ~₹17,071 in-hand after EPF/ESIC. To guarantee ₹20,000+ net monthly take-home, employer offers must hit ₹2.85–₹3.00 LPA CTC.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-top20" class="tab-panel hidden fade-in space-y-5">
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900">Top 20 Shortlisted Course Comparison Matrix</h2>
+        <p class="text-sm text-stone-600 mt-1">
+          This interactive matrix covers all 20 shortlisted courses across nine employment sectors, including 7 independently discovered opportunities marked with an asterisk (*). Filter by sector, eligibility, or investment tier, search by job title or keyword, and sort by overall score to inspect the strongest Delhi NCR fits.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-4">
+          <input id="matrixSearch" type="text" placeholder="Search course, role, sector..." class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900">
+          <select id="sectorFilter" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="ALL">All Sectors</option>
+          </select>
+          <select id="eligFilter" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="ALL">All Education Levels</option>
+            <option value="12th">Open to 12th Pass</option>
+            <option value="GradOnly">Graduates Required/Pref.</option>
+          </select>
+          <select id="confFilter" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="ALL">All Confidence Levels</option>
+            <option value="High">High Confidence</option>
+            <option value="Medium">Medium Confidence</option>
+          </select>
+          <button id="resetFilters" class="px-3 py-2 text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition">Reset Filters</button>
+        </div>
+        <div id="matrixCount" class="text-xs text-stone-500 mt-3 font-medium">Showing 20 of 20 courses</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-stone-100 text-stone-700 border-b border-stone-200">
+                <th class="px-3 py-3 font-semibold whitespace-nowrap">Rank</th>
+                <th class="px-3 py-3 font-semibold min-w-[210px]">Course & Roles</th>
+                <th class="px-3 py-3 font-semibold min-w-[140px]">Sector</th>
+                <th class="px-3 py-3 font-semibold min-w-[160px]">Observed NCR Evidence</th>
+                <th class="px-3 py-3 font-semibold min-w-[155px]">Fresher Salary / Mo</th>
+                <th class="px-3 py-3 font-semibold min-w-[110px]">Eligibility</th>
+                <th class="px-3 py-3 font-semibold whitespace-nowrap">Duration</th>
+                <th class="px-3 py-3 font-semibold whitespace-nowrap text-right">Score</th>
+                <th class="px-3 py-3 font-semibold whitespace-nowrap">Conf.</th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-salary" class="tab-panel hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900">Salary & CTC-to-In-Hand Reality Lab</h2>
+        <p class="text-sm text-stone-600 mt-1">
+          Meeting Nokia's ₹20,000/month minimum benchmark requires separating annual Cost-to-Company (CTC) from net monthly take-home pay. Adjust the slider below to simulate standard Indian statutory payroll deductions (Basic = 50% of Gross; Employer & Employee EPF = 12% of Basic capped at ₹1,800/mo; ESIC = 3.25% employer / 0.75% employee when Gross ≤ ₹21,000/mo) and compare fresher pay bands across the Top 10 courses.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-5">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="ctcSlider" class="text-sm font-bold text-slate-900">Annual Employer CTC Offer</label>
+              <span id="ctcDisplay" class="text-lg font-extrabold text-blue-700">₹2.85 LPA</span>
+            </div>
+            <input id="ctcSlider" type="range" min="1.80" max="4.20" step="0.05" value="2.85" class="w-full accent-blue-700 cursor-pointer">
+            <div class="flex justify-between text-[11px] text-stone-500 mt-1">
+              <span>₹1.80 LPA</span>
+              <span>₹2.40 LPA</span>
+              <span>₹3.00 LPA</span>
+              <span>₹4.20 LPA</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button data-ctc="2.40" class="ctc-preset px-2.5 py-1 text-xs font-medium rounded-md border border-stone-300 hover:bg-stone-100">Set ₹2.40 LPA (₹20k CTC)</button>
+            <button data-ctc="2.85" class="ctc-preset px-2.5 py-1 text-xs font-medium rounded-md border border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100">Set ₹2.85 LPA (Threshold)</button>
+            <button data-ctc="3.00" class="ctc-preset px-2.5 py-1 text-xs font-medium rounded-md border border-stone-300 hover:bg-stone-100">Set ₹3.00 LPA (Target)</button>
+          </div>
+
+          <div class="border-t border-stone-200 pt-4 space-y-2.5 text-sm">
+            <div class="flex justify-between">
+              <span class="text-stone-600">Monthly CTC</span>
+              <span id="calcMonthlyCtc" class="font-semibold text-slate-900">₹23,750</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-stone-600">Less: Employer EPF (max ₹1,800)</span>
+              <span id="calcEmpPf" class="font-medium text-rose-700">−₹1,800</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-stone-600">Less: Employer ESIC (3.25% if Gross ≤ ₹21k)</span>
+              <span id="calcEmpEsic" class="font-medium text-rose-700">₹0</span>
+            </div>
+            <div class="flex justify-between border-t border-stone-100 pt-2">
+              <span class="font-semibold text-slate-800">Estimated Monthly Gross</span>
+              <span id="calcGross" class="font-bold text-slate-900">₹21,950</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-stone-600">Less: Employee EPF</span>
+              <span id="calcEePf" class="font-medium text-rose-700">−₹1,800</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-stone-600">Less: Employee ESIC (0.75% if Gross ≤ ₹21k)</span>
+              <span id="calcEeEsic" class="font-medium text-rose-700">₹0</span>
+            </div>
+            <div class="flex justify-between items-center border-t-2 border-slate-900 pt-3 mt-2">
+              <span class="font-bold text-slate-900">Estimated In-Hand / Month</span>
+              <span id="calcInHand" class="text-2xl font-extrabold text-teal-700">₹20,150</span>
+            </div>
+            <div id="calcBadge" class="text-xs font-semibold px-3 py-2 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 mt-2">
+              ✓ Meets Nokia's ₹20,000+ net in-hand benchmark.
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm flex flex-col">
+          <div class="mb-3">
+            <h3 class="text-base font-bold text-slate-900">Top 10 Typical Monthly Fresher Salary Ranges (CTC Equiv.)</h3>
+            <p class="text-xs text-stone-500 mt-0.5">Floating bars show typical lower-to-upper monthly fresher CTC equivalent in INR thousands (₹k). Dashed benchmark highlights ₹20k/mo CTC vs. the ₹23.75k/mo CTC required for ₹20k net in-hand.</p>
+          </div>
+          <div class="chart-container" style="max-width: 720px; height: 340px;">
+            <canvas id="salaryRangeChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-deepdive" class="tab-panel hidden fade-in space-y-5">
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900">Top 10 Course Deep Dive & Feasibility Inspector</h2>
+        <p class="text-sm text-stone-600 mt-1">
+          Select any of the Top 10 ranked courses below to explore verified Delhi NCR employers, hiring rationale, vacancy reality, practical skills, placement risks, and 3–4 month training feasibility specs.
+        </p>
+        <div id="deepDiveButtons" class="flex flex-wrap gap-2 mt-4"></div>
+      </div>
+
+      <div id="deepDiveCard" class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-sm"></div>
+    </section>
+
+    <section id="tab-roadmap" class="tab-panel hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900">Top 5 Phased Curricula & Final Investment Roadmap</h2>
+        <p class="text-sm text-stone-600 mt-1">
+          Because ~60% of fresher postings prefer practical exposure, every curriculum follows a <strong>30% Conceptual / 50% Guided Lab / 20% Employer-Evaluated Capstone</strong> split with embedded AI workplace tools. Review each course's month-by-month syllabus below, followed by the three-tier investment recommendation and governance KPIs.
+        </p>
+        <div id="curriculumButtons" class="flex flex-wrap gap-2 mt-4"></div>
+      </div>
+
+      <div id="curriculumPanel" class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm overflow-hidden"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-teal-50/60 border border-teal-200 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-teal-900">✓ Launch Immediately</h3>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-teal-200 text-teal-900">Top 3</span>
+          </div>
+          <div class="bg-white rounded-xl p-3.5 border border-teal-100 space-y-1">
+            <div class="text-sm font-bold text-slate-900">1. IT Support & L1 Desktop Engineering</div>
+            <p class="text-xs text-stone-600">86.0/100 · 1,745 Naukri NCR roles · Fixed ₹19k–₹30k · 12th/ITI/UG/Grad · Strong Nokia brand fit.</p>
+          </div>
+          <div class="bg-white rounded-xl p-3.5 border border-teal-100 space-y-1">
+            <div class="text-sm font-bold text-slate-900">2. US Healthcare RCM (AR & Billing)</div>
+            <p class="text-xs text-stone-600">82.0/100 · Highest reliability for ₹20k+ net in-hand (₹2.75–₹3.75 LPA). Sub Digital Mktg (#3) if night shifts are restricted.</p>
+          </div>
+          <div class="bg-white rounded-xl p-3.5 border border-teal-100 space-y-1">
+            <div class="text-sm font-bold text-slate-900">3. Inside Sales & CRM Sales Ops</div>
+            <p class="text-xs text-stone-600">86.5/100 · Deepest NCR volume (20% of fresher jobs) · 12th+ open · Enforce ≥₹18k–₹20k fixed base floor in MoUs.</p>
+          </div>
+        </div>
+
+        <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-amber-900">⚡ Pilot First</h3>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">2 Pilots</span>
+          </div>
+          <div class="bg-white rounded-xl p-3.5 border border-amber-100 space-y-1">
+            <div class="text-sm font-bold text-slate-900">1. E-Commerce & Quick-Commerce Ops</div>
+            <p class="text-xs text-stone-600">81.5/100 · Backed by 93% HY2 2026 hiring intent. Run 1–2 pilot batches with MoUs locking ₹20k+ catalog/ops desks over ₹15k floor roles.</p>
+          </div>
+          <div class="bg-white rounded-xl p-3.5 border border-amber-100 space-y-1">
+            <div class="text-sm font-bold text-slate-900">2. Data Centre Ops (L1 Facility)</div>
+            <p class="text-xs text-stone-600">73.5/100 · Emerging top-5 role, peak Nokia synergy. Fund one 25-seat pilot via Nokia-TSSC / Noida DC partners (e.g., Sify) before CapEx scale.</p>
+          </div>
+        </div>
+
+        <div class="bg-rose-50/60 border border-rose-200 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-rose-900">✕ Avoid for Now</h3>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-rose-200 text-rose-900">4 Tracks</span>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-rose-100 text-xs text-stone-700">
+            <strong class="text-slate-900">Beginner Full Stack / Cloud / Cyber / AI:</strong> IT fresher hiring down 25% YoY; listings demand 1–6 yrs exp; infeasible in 3–4 mo.
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-rose-100 text-xs text-stone-700">
+            <strong class="text-slate-900">Clinical Allied Health (Dialysis/OT/MLT/EMT):</strong> Blocked by NCAHP Act formal clinical mandates; GDA pays below ₹20k.
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-rose-100 text-xs text-stone-700">
+            <strong class="text-slate-900">General Medical Coding (#17):</strong> Restricted to Life Sci/Pharm/Nursing grads; high CPC exam costs.
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-rose-100 text-xs text-stone-700">
+            <strong class="text-slate-900">SME Tally, Pure SEO & Drones:</strong> Severe ₹10k–₹16k wage compression or insufficient Delhi NCR fresher volume.
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Operational & Governance Standards</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200">
+            <div class="font-bold text-slate-900 mb-1">👥 Eligibility & Gender</div>
+            <p class="text-stone-600">Role-specific screening (12th+ for IT Support, Sales, E-Comm; UG/Grad + B2+ voice for RCM). Target <strong>≥40–50% women</strong> enrolment.</p>
+          </div>
+          <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200">
+            <div class="font-bold text-slate-900 mb-1">📍 Hubs & Batch Size</div>
+            <p class="text-stone-600"><strong>25–30 trainees/batch</strong> (≤25 for hardware labs). Anchor hubs in <strong>Noida (Sec 62/63)</strong> and <strong>Gurugram (Udyog Vihar/MG Rd)</strong>.</p>
+          </div>
+          <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200">
+            <div class="font-bold text-slate-900 mb-1">🤝 Employer MoUs & NAPS</div>
+            <p class="text-stone-600">8–12 vetted employers per vertical pre-enrolment. Leverage <strong>NAPS</strong> reimbursements (up to ₹7,500/apprentice for 500 hrs).</p>
+          </div>
+          <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200">
+            <div class="font-bold text-slate-900 mb-1">🎯 Placement KPIs</div>
+            <p class="text-stone-600">Completion <strong>≥85%</strong> · Capstone pass <strong>≥80%</strong> · Placed in 60 days <strong>≥75%</strong> (Launch) / ≥65% (Pilot) · 90-day retention <strong>≥70%</strong>.</p>
+          </div>
+          <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200">
+            <div class="font-bold text-slate-900 mb-1">🖥 Lab Infrastructure</div>
+            <p class="text-stone-600">30 PCs + fiber + voice booths shared. Hardware bench (10–12 PCs) for IT Support; USB headsets/EMR sim for RCM; cloud sandboxes for Sales/E-Comm.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-stone-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-stone-500">
+      <span>Source Basis: Nokia CSR Delhi NCR Employability Research Report (Dec 2026) · TeamLease HY2 2026 · foundit Jul 2026 · India Skills Report 2026</span>
+      <span>Interactive SPA · Canvas Charts · No SVG / No Mermaid</span>
+    </div>
+  </footer>
+
+  <script>
+    const courses20 = [
+      { rank: 1, name: "Inside Sales, B2B Lead Generation & CRM Sales Operations", short: "Inside Sales & CRM", sector: "Business & Corporate Ops", roles: "Inside Sales Exec, BDE, SDR, Relationship Mgr", evidence: "Sales & BD = 20% of fresher jobs; live walk-ins", salary: "₹20k–₹28k (₹15k–₹35k; Fixed+Inc.)", sMin: 20, sMax: 28, elig: "12th, UG, Grad", eligTag: "12th", duration: "3 mo", score: 86.5, conf: "High", discovered: false },
+      { rank: 2, name: "IT Support & L1 Desktop / Service Desk Engineering", short: "IT Support & L1 Desk", sector: "IT & Tech Support", roles: "Desktop Support Eng, L1 Service Desk, IT Helpdesk", evidence: "1,745 Naukri NCR (73 Trainee; 400 Eng.)", salary: "₹19k–₹28k (up to ₹35k voice; Fixed)", sMin: 19, sMax: 28, elig: "12th/ITI/Dip, UG, Grad", eligTag: "12th", duration: "3–4 mo", score: 86.0, conf: "High", discovered: false },
+      { rank: 3, name: "Digital & Performance Marketing (Google/Meta + AI Tools)", short: "Digital & Perf. Mktg", sector: "Digital Marketing & Media", roles: "Digital Mktg Exec, Perf. Mktg Assoc, Paid Ads Exec", evidence: "Mktg +22% YoY; 12,741 noisy broad fresher", salary: "₹18k–₹26k (SEO lower ₹10k–₹15k)", sMin: 18, sMax: 26, elig: "12th, UG, Grad", eligTag: "12th", duration: "3–4 mo", score: 82.5, conf: "High", discovered: false },
+      { rank: 4, name: "US Healthcare RCM (AR Calling & Medical Billing)*", short: "US Healthcare RCM", sector: "Healthcare ITES / RCM", roles: "AR Caller, Medical Billing Exec, RCM Process Assoc", evidence: "Healthcare +20% YoY; 9,785 noisy billing", salary: "₹23k–₹30k (Fixed + Shift Allow.)", sMin: 23, sMax: 30, elig: "UG, Grad (B2+ Eng)", eligTag: "GradOnly", duration: "3 mo", score: 82.0, conf: "High", discovered: true },
+      { rank: 5, name: "E-Commerce Marketplace & Quick-Commerce Operations*", short: "E-Comm & Q-Comm Ops", sector: "E-Commerce & Retail", roles: "Marketplace Exec, Catalog Ops, Q-Comm Ops Exec", evidence: "93% HY2 2026 intent; active NCR ops", salary: "₹18k–₹25k (₹15k–₹28k; Fixed)", sMin: 18, sMax: 25, elig: "12th, UG, Grad", eligTag: "12th", duration: "3 mo", score: 81.5, conf: "High", discovered: true },
+      { rank: 6, name: "BFSI Operations: KYC, AML & Client Onboarding", short: "BFSI KYC & AML Ops", sector: "Finance, Banking & GCCs", roles: "KYC Analyst, AML Assoc, Client Onboarding", evidence: "GCC share 8%→11%; GGN/Noida clusters", salary: "₹22k–₹29k (₹18k–₹35k; Fixed)", sMin: 22, sMax: 29, elig: "Grad (B.Com/BBA/Any)", eligTag: "GradOnly", duration: "3–4 mo", score: 79.0, conf: "High", discovered: false },
+      { rank: 7, name: "US IT Recruitment & Talent Acquisition Associate*", short: "US IT Recruitment", sector: "Business & Corporate Ops", roles: "US IT Recruiter, Jr TA Assoc, Recruitment Spec.", evidence: "Verified NCR RPO/HR demand (unenumerated)", salary: "₹21k–₹27k (Fixed + Closure Inc.)", sMin: 21, sMax: 27, elig: "Grad (Strong Eng)", eligTag: "GradOnly", duration: "3 mo", score: 78.5, conf: "High", discovered: true },
+      { rank: 8, name: "Warehouse, Inventory & Dispatch Operations (WMS + Excel)", short: "Warehouse & WMS Ops", sector: "Logistics & Supply Chain", roles: "Inventory & Dispatch Exec, Warehouse Ops Exec", evidence: "Top-5 national fresher role (HY2 2026)", salary: "₹18k–₹24k (up to ₹38k w/ shift/inc.)", sMin: 18, sMax: 24, elig: "12th, UG, Grad", eligTag: "12th", duration: "3 mo", score: 78.0, conf: "High", discovered: false },
+      { rank: 9, name: "Accounts Executive: Tally Prime, GST, TDS & AP/AR", short: "Accounts / Tally / AP-AR", sector: "Finance, Banking & GCCs", roles: "Accounts Exec, Tally Operator, Billing/GST, P2P", evidence: "1,943 Tally NCR (1,170 Acct; 100 Indeed)", salary: "₹16k–₹24k (Corp AP/AR ₹20k+)", sMin: 16, sMax: 24, elig: "12th Comm, B.Com, Grad", eligTag: "12th", duration: "3–4 mo", score: 75.5, conf: "High", discovered: false },
+      { rank: 10, name: "HVAC & Building Management Systems (BMS) Technician*", short: "HVAC & BMS Tech", sector: "Infrastructure & Facilities", roles: "HVAC Maint. Tech, BMS Operator, DC HVAC", evidence: "Active NCR HVAC & Noida DC listings", salary: "₹18k–₹25k (Fixed + OT)", sMin: 18, sMax: 25, elig: "10th/12th/ITI/Dip", eligTag: "12th", duration: "4 mo", score: 75.0, conf: "Medium", discovered: true },
+      { rank: 11, name: "Telecom Field, Fiber Optics (OFC) & FTTH Technician", short: "Telecom / FTTH Tech", sector: "Telecom & Infrastructure", roles: "FTTH Tech, OFC Splicer, Telecom Field Tech", evidence: "Telecom intent 61% (−3pp HY2 2026)", salary: "₹16k–₹20k (Fixed + Conveyance)", sMin: 16, sMax: 20, elig: "10th, 12th, ITI", eligTag: "12th", duration: "3 mo", score: 74.5, conf: "High", discovered: false },
+      { rank: 12, name: "Networking & L1 NOC Operations (CCNA-Aligned)", short: "Networking & L1 NOC", sector: "Telecom & Infrastructure", roles: "Jr Network Eng, L1 NOC Analyst, Hardware Eng", evidence: "Experience-skewed; Apna lists fresher", salary: "₹20k–₹26k (Fixed)", sMin: 20, sMax: 26, elig: "Dip/Grad (Tech/IT)", eligTag: "GradOnly", duration: "4 mo", score: 74.5, conf: "High", discovered: false },
+      { rank: 13, name: "Hospitality Front Office & Airport Ground Staff Ops", short: "Hospitality & Airport", sector: "Hospitality & Aviation", roles: "Front Office Assoc, Airline Voice, Ground Staff", evidence: "Travel & Hosp intent 81% (+4pp HY2 2026)", salary: "₹18k–₹24k (Fixed + Shift Allow.)", sMin: 18, sMax: 24, elig: "12th, UG, Grad", eligTag: "12th", duration: "3 mo", score: 73.5, conf: "High", discovered: false },
+      { rank: 14, name: "Data Centre Operations Associate (L1 Facility)", short: "Data Centre Ops", sector: "Telecom & Infrastructure", roles: "DC Ops Assoc, DC Tech, L1 Facility Support", evidence: "Top-5 emerging role; Noida skewed 3–17 yrs", salary: "₹22k–₹27k (Fixed + Shift Allow.)", sMin: 22, sMax: 27, elig: "Dip/ITI/Grad (Tech)", eligTag: "GradOnly", duration: "4 mo", score: 73.5, conf: "Medium", discovered: false },
+      { rank: 15, name: "Graphic Design, Short-Form Video Editing & Content", short: "Graphic & Video Design", sector: "Digital Marketing & Media", roles: "Graphic Designer, Video Editor, Social Designer", evidence: "Media & Ent intent 52% (−2pp HY2 2026)", salary: "₹18k–₹23k (Fixed / Gig mix)", sMin: 18, sMax: 23, elig: "12th, UG, Grad", eligTag: "12th", duration: "3–4 mo", score: 72.0, conf: "Medium", discovered: false },
+      { rank: 16, name: "AutoCAD 2D/3D & MEP/Civil Drafting Technician*", short: "AutoCAD / MEP Drafting", sector: "Engineering & Construction", roles: "AutoCAD Draughtsman, Jr CAD / MEP Draftsman", evidence: "NCR listings mostly 1–3 yrs (₹3–5 LPA)", salary: "₹18k–₹25k (Fixed)", sMin: 18, sMax: 25, elig: "12th/ITI/Dip (Civil/Mech)", eligTag: "12th", duration: "4 mo", score: 71.5, conf: "Medium", discovered: true },
+      { rank: 17, name: "Medical Coding Trainee (ICD-10-CM / CPT / CPC-Prep)", short: "Medical Coding Trainee", sector: "Healthcare ITES / RCM", roles: "Medical Coder Trainee, Jr Coding Executive", evidence: "580 Coding / 207 Trainee (Naukri NCR)", salary: "₹25k–₹30k w/ CPC (Fixed)", sMin: 25, sMax: 30, elig: "Life Sci/Pharm/Nursing Grad", eligTag: "GradOnly", duration: "4 mo", score: 68.5, conf: "High", discovered: false },
+      { rank: 18, name: "Solar PV Installation, O&M & EV Charging Technician*", short: "Solar PV & EV Tech", sector: "Renewable Energy & EV", roles: "Solar Site Tech, EV Maintenance Tech", evidence: "Power/Energy intent 72% (pref 1–3 yrs)", salary: "₹18k–₹22k (Fixed + Site Allow.)", sMin: 18, sMax: 22, elig: "10th/12th/ITI (Elec)", eligTag: "12th", duration: "3–4 mo", score: 68.5, conf: "Medium", discovered: true },
+      { rank: 19, name: "Export-Import (EXIM) & Customs Documentation Exec*", short: "EXIM Documentation", sector: "Logistics & Supply Chain", roles: "EXIM Exec, Freight Forwarding / Customs Coord.", evidence: "Niche NCR export/ICD clusters", salary: "₹18k–₹23k (Fixed)", sMin: 18, sMax: 23, elig: "UG, Grad", eligTag: "GradOnly", duration: "3–4 mo", score: 67.0, conf: "Medium", discovered: true },
+      { rank: 20, name: "Software Testing & QA Automation (Manual + Web)", short: "Software Testing & QA", sector: "IT & Tech Support", roles: "Jr QA Tester, Manual Testing Trainee, QA Analyst", evidence: "IT −25% YoY; Noida skewed 3–5 yrs", salary: "₹22k–₹28k (Fixed)", sMin: 22, sMax: 28, elig: "Tech Grad (B.Tech/BCA/MCA)", eligTag: "GradOnly", duration: "4 mo", score: 65.5, conf: "High", discovered: false }
+    ];
+
+    const top10Details = [
+      {
+        rank: 1, title: "Inside Sales, B2B Lead Generation & CRM Sales Operations", score: "86.5", conf: "High", tier: "Launch Immediately",
+        why: "Sales & Business Development expanded from 18% to 20% of all Indian entry-level hiring in July 2026—the single largest functional category. Delhi NCR's BFSI, EdTech, FinTech, and SaaS belts drive continuous demand.",
+        employers: "RBL Bank (Noida/Gr. Noida, ₹2.25–3 LPA), Aditya Birla Sun Life (₹3–3.5 LPA), Globiva (₹1.75–2.75 LPA), Iconic Gentech, Dka Enterprises, Hanvex Enterprises.",
+        salary: "Lower: ₹15k CTC · Typical: ₹20k–₹28k CTC + incentives · Upper: ₹35k–₹50k total.",
+        skills: "Lead prospecting, BANT cold-calling, objection handling, HubSpot/Zoho/Salesforce CRM hygiene, Excel tracking, AI outreach drafting.",
+        risks: "High attrition in commission-heavy telecalling and ads inflating total pay on a ₹12k base. MoUs must lock ≥₹18k–₹20k fixed base.",
+        feas: { duration: "3 mo (380 hrs)", edu: "12th / UG / Grad", eng: "Intermediate", comp: "Basic", math: "Basic", cert: "HubSpot Sales / Trailhead", lab: "CRM sandbox, dialer sim, Excel" }
+      },
+      {
+        rank: 2, title: "IT Support & L1 Desktop / Service Desk Engineering", score: "86.0", conf: "High", tier: "Launch Immediately",
+        why: "Corporate offices, GCCs, BPOs, hospitals, and retail chains across Delhi NCR depend on L1 technicians to maintain Windows/macOS endpoints, Outlook/M365, LAN/VPN connectivity, and ITSM ticketing SLAs.",
+        employers: "Microland (₹3–3.75 LPA), Devyani International (₹2.75–3.5 LPA), Aforeserve, Team Computers, Coforge, Digitide, Bankai Informatics, Teleperformance, Livpure, NTT DATA / HCL vendors.",
+        salary: "Lower: ₹15k–₹18k · Typical: ₹19k–₹28k CTC (mostly fixed) · Upper: ₹30k–₹35k (int'l voice L1).",
+        skills: "OS imaging, hardware/printer troubleshooting, Outlook/M365, Active Directory, LAN/DNS/VPN diagnostics, ServiceNow/Jira ticketing.",
+        risks: "Small local vendor roles start at ₹15k–₹18k; hitting ₹22k–₹30k requires targeting managed IT service providers and B2 voice desks.",
+        feas: { duration: "4 mo (480 hrs)", edu: "12th / ITI / Dip / UG / Grad", eng: "Basic–Interm. (B2 voice)", comp: "Basic", math: "None", cert: "CompTIA A+ / ITIL 4 aligned", lab: "12 PCs, AD/M365 VMs, ServiceNow" }
+      },
+      {
+        rank: 3, title: "Digital & Performance Marketing with AI Tools", score: "82.5", conf: "High", tier: "Backup Launch / Substitute",
+        why: "Marketing & Communications led all Indian occupations in July 2026 with +22% YoY growth, fueled by in-house hiring across D2C brands, hospitals, education providers, and industrial SMEs.",
+        employers: "Space Creating Noida (₹2.5–3.75 LPA), Modern Sanitations (₹3–3.25 LPA), Emtex Machinery, easeInfra Innovation, Smart Money Online, YES IT Labs, Gnxt Systems, TP Gurugram, Tula Hospital.",
+        salary: "Lower: ₹10k–₹15k (SEO trainees) · Typical: ₹18k–₹26k CTC · Upper: ₹28k–₹35k (Paid Ads + Analytics).",
+        skills: "Google Search/Shopping Ads, Meta Ads Manager, GA4 & GTM, WordPress/Shopify landing pages, WhatsApp automation, GenAI creatives.",
+        risks: "Oversupply of untrained SEO/social interns accepting ₹10k–₹12k. Graduates must hold verified live ad-spend portfolios.",
+        feas: { duration: "3.5–4 mo (440 hrs)", edu: "12th / UG / Grad", eng: "Intermediate", comp: "Basic", math: "Basic (ROAS)", cert: "Google Ads & Meta Blueprint", lab: "Live ad micro-budget, GA4, WP" }
+      },
+      {
+        rank: 4, title: "US Healthcare Revenue Cycle Management (AR Calling & Billing)", score: "82.0", conf: "High", tier: "Launch Immediately",
+        why: "Medical/Healthcare posted the largest jump in entry-level hiring share nationally (7% to 11%, +20% YoY). US providers continuously outsource claims follow-up and billing to Noida and Gurugram RCM centres.",
+        employers: "Ana Softech (₹3–3.5 LPA), Cognizant (Noida Sec 144), IGT Solutions Gurugram (₹3–4.25 LPA), Axis Telecom, R1 RCM, CorroHealth, Sagility, Savista, Optum, Outpace Consulting.",
+        salary: "Lower: ₹18k · Typical: ₹23k–₹30k gross/CTC (Fixed + shift allow.) · Upper: ₹35k+.",
+        skills: "EV/BV, charge entry, EDI 837/835, EOB/ERA reading, Medicare/Medicaid rules, denial resolution (CO/PR codes), HIPAA, US phone etiquette.",
+        risks: "US night shifts limit candidates lacking safe transport; strict US-accent voice screening requires rigorous intake testing.",
+        feas: { duration: "3 mo (380 hrs)", edu: "UG / Grad Only", eng: "Advanced (B2+/C1)", comp: "Basic", math: "Basic", cert: "HIPAA / AAPC CPB-lite", lab: "Voice lab, headsets, OpenEMR sim" }
+      },
+      {
+        rank: 5, title: "E-Commerce Marketplace & Quick-Commerce Operations", score: "81.5", conf: "High", tier: "Pilot First",
+        why: "E-commerce & Tech Start-ups (93%) and Retail (93%) tie as India's top fresher-hiring sectors in HY2 2026, with TeamLease highlighting quick-commerce and fulfilment roles.",
+        employers: "HCLTech (O2C Fresher Noida/GGN/Delhi), Saveingrams, Doe Buck Interiors, plus broad NCR D2C seller and quick-commerce ecosystems.",
+        salary: "Lower: ₹15k–₹17k (floor) · Typical: ₹18k–₹25k fixed CTC · Upper: ₹28k–₹32k (marketplace account/ad-ops).",
+        skills: "Seller onboarding, SKU cataloging (HSN/GST/A+), quick-commerce PO/replenishment, payout & RTO reconciliation (Excel), sponsored ads.",
+        risks: "Avoid drifting into ₹14k–₹16k manual floor jobs; rotational weekend shifts common in quick-commerce operations.",
+        feas: { duration: "3 mo (360 hrs)", edu: "12th / UG / Grad", eng: "Basic–Interm.", comp: "Basic", math: "Basic (GST/%)", cert: "RASCI/NSDC Retail-Ecomm", lab: "Seller Central/Shopify, WMS, Excel" }
+      },
+      {
+        rank: 6, title: "BFSI Operations: KYC, AML & Client Onboarding", score: "79.0", conf: "High", tier: "Strong Secondary",
+        why: "GCCs expanded their fresher hiring share from 8% to 11% in July 2026, with compliance operations clustered in Gurugram and Noida, pushing commerce employability to 62.81%.",
+        employers: "HDFC Bank, RBL Bank, Genpact, Aditya Birla Sun Life, Kotak Mahindra Bank, Bajaj Capital, HBR Gurugram, Trigger Education Services.",
+        salary: "Lower: ₹18k · Typical: ₹22k–₹29k fixed CTC · Upper: ₹35k+ (Tier-1 GCC/MNC banks).",
+        skills: "CDD/EDD verification, UBO tracing, sanctions/PEP screening, fraud/dispute basics, SAR drafting, Excel.",
+        risks: "Strict graduation cutoff, thorough background verification (BGV), and written-English case assessments.",
+        feas: { duration: "3.5–4 mo (420 hrs)", edu: "Grad Only", eng: "Interm.–Adv.", comp: "Intermediate", math: "Basic", cert: "NISM / IIBF KYC-AML aligned", lab: "CDD/EDD dossiers, screening sim" }
+      },
+      {
+        rank: 7, title: "US IT Recruitment & Talent Acquisition Associate", score: "78.5", conf: "High", tier: "Strong Secondary",
+        why: "Noida and Gurugram sustain active domestic and international RPO/staffing operations needing junior recruiters for tech and corporate sourcing.",
+        employers: "Expert Staffing Solutions (New Delhi) and NCR IT-staffing/RPO agencies (requires direct LoI validation pre-launch).",
+        salary: "Lower: ₹18k fixed · Typical: ₹21k–₹27k fixed CTC + placement incentives · Upper: ₹35k+ total.",
+        skills: "Boolean search, LinkedIn/board sourcing, US visa/tax taxonomy (W2/C2C, H1B/OPT/GC), IT role decoding, ATS tracking.",
+        risks: "US night shifts, high daily submittal KPIs driving attrition, and unenumerated portal vacancy counts.",
+        feas: { duration: "3 mo (360 hrs)", edu: "Grad (pref.)", eng: "Advanced (B2+)", comp: "Basic", math: "None", cert: "SHRM / LinkedIn Recruiter basics", lab: "Voice lab, ATS sandbox, Boolean" }
+      },
+      {
+        rank: 8, title: "Warehouse, Inventory & Dispatch Operations (WMS + Excel)", score: "78.0", conf: "High", tier: "Strong Secondary",
+        why: "TeamLease HY2 2026 ranks Inventory & Dispatch Executive among India's Top 5 fresher roles, driven by E-comm (93%), Retail (93%), Mfg (89%), and FMCG (86%).",
+        employers: "CargoPeople Logistics (Okhla), Nedlloyd Logistics, SK Frozen Food Carriers, regional NCR fulfilment hubs on JobHai/WorkIndia.",
+        salary: "Lower: ₹14k–₹17k (floor) · Typical: ₹18k–₹24k fixed CTC (WMS/MIS) · Upper: up to ₹38k w/ shift/inc.",
+        skills: "GRN/put-away, FIFO/FEFO control, WMS & RF-scanner operation, E-Way Bill documentation, Excel (VLOOKUP/Pivot), 5S safety.",
+        risks: "Warehousing belts lie on NCR's outer periphery (Bilaspur, Dadri, Kundli), creating commute barriers for central Delhi youth.",
+        feas: { duration: "3 mo (360 hrs)", edu: "12th / UG / Grad", eng: "Basic", comp: "Basic", math: "Basic", cert: "LSC Sector Skill Council NSQF", lab: "Barcode/RF kit, WMS sim, Excel" }
+      },
+      {
+        rank: 9, title: "Accounts Executive: Tally Prime, GST, TDS & AP/AR", score: "75.5", conf: "High", tier: "Selective / Commerce",
+        why: "Mandatory GST e-invoicing, GSTR-1/3B/TDS filings, and expanding GCC P2P desks across Noida and Gurugram sustain demand for commerce graduates.",
+        employers: "Genpact (P2P Noida/GGN), MedPlus (₹2.5–3.25 LPA), Paxcom, Cyfuture, Accord Electropower, Maas Pharma, NDJ Steels, B R Maheswari & Co.",
+        salary: "Lower: ₹12k–₹15k (SME Tally) · Typical: ₹16k–₹24k fixed · Upper: ₹25k–₹30k (Corp AP/AR/GCCs).",
+        skills: "Tally Prime vouchers/BRS, GSTR-1/2B/3B, E-Invoicing/E-Way Bills, TDS, P2P/O2C processing, Advanced Excel.",
+        risks: "Severe SME wage compression (₹12k–₹16k) and employer preference for 1–2 yrs GST filing experience.",
+        feas: { duration: "3.5–4 mo (450 hrs)", edu: "12th Comm / B.Com", eng: "Basic–Interm.", comp: "Basic", math: "Intermediate", cert: "Tally Education / NSDC BFSI", lab: "Tally Prime, GST sandbox, Excel" }
+      },
+      {
+        rank: 10, title: "HVAC & Building Management Systems (BMS) Technician", score: "75.0", conf: "Medium", tier: "Selective / Infra",
+        why: "NCR commercial towers, hospitals, malls, and expanding Noida/Greater Noida data centres require dual-skilled HVAC + automated BMS technicians.",
+        employers: "Sify (Noida Data Center HVAC), Iron Mountain, E2E Networks, and commercial IFM/HVAC service contractors.",
+        salary: "Lower: ₹15k–₹17k (domestic AC) · Typical: ₹18k–₹25k gross · Upper: ₹28k+ w/ OT.",
+        skills: "Refrigeration cycle, VRV/AHU/chiller maintenance, electrical control panels, BMS alarm monitoring UI, LOTO safety.",
+        risks: "Highest workshop CapEx among Top 10; risk of falling into ₹14k–₹16k residential AC repair if not placed in commercial IFM.",
+        feas: { duration: "4 mo (520 hrs)", edu: "10th / 12th / ITI / Dip", eng: "Basic", comp: "Basic", math: "Basic Tech", cert: "ESSCI / Construction SSC NSQF", lab: "Physical HVAC/VRV bay + BMS sim" }
+      }
+    ];
+
+    const curricula5 = [
+      {
+        id: "sales", label: "1. Inside Sales (3 mo)", hours: "380 Hours",
+        phases: [
+          { phase: "Month 1 (Wks 1–4) · 130 hrs", modules: "B2B/B2C funnels, ICP, lead enrichment, business English & consultative voice modulation", tools: "LinkedIn Sales Nav (demo), Apollo.io, Google Sheets, GenAI prompts", project: "Build a verified 200-lead Delhi NCR B2B prospect sheet segmented by sector" },
+          { phase: "Month 2 (Wks 5–8) · 130 hrs", modules: "BANT cold-calling scripts, email/WhatsApp cadences, objection handling, CRM hygiene", tools: "HubSpot / Zoho CRM Sandbox, Salesforce Trailhead, Cloud Dialer Sim", project: "Execute 40 recorded mock calls; manage 50 simulated deals end-to-end" },
+          { phase: "Month 3 (Wks 9–12) · 120 hrs", modules: "Sales MIS reporting, negotiation ethics, aptitude/ATS prep, live mock drives", tools: "Excel (Pivots, VLOOKUP), Looker Studio basics, AI call-note tools", project: "Capstone: 2-week simulated SaaS/BFSI sales campaign pitched to employer jury" }
+        ]
+      },
+      {
+        id: "itsupport", label: "2. IT Support (4 mo)", hours: "480 Hours",
+        phases: [
+          { phase: "Month 1 (Wks 1–4) · 120 hrs", modules: "PC/laptop assembly, BIOS/UEFI, Win 11 & Ubuntu install, drivers, disk imaging, printers", tools: "Hardware Lab (12 PCs, printers, crimping kits, VirtualBox)", project: "Timed 45-min PC rebuild, clean OS imaging, 10 fault fixes" },
+          { phase: "Month 2 (Wks 5–8) · 120 hrs", modules: "TCP/IP, DHCP, DNS, LAN cabling, Wi-Fi/VPN, Outlook PST/OST, Active Directory & M365", tools: "Packet Tracer, Windows Server AD VMs, M365 Dev Tenant, AnyDesk", project: "Build 5-node LAN, join AD domain, resolve GPO/password locks" },
+          { phase: "Month 3 (Wks 9–12) · 120 hrs", modules: "ITIL L1 lifecycle, SLA triage, antivirus/phishing response, helpdesk etiquette, AI KB", tools: "ServiceNow Dev / Freshservice, Jira SM, PowerShell basics", project: "Close 30 simulated L1 tickets (VPN, spooler, BSOD, access) within SLA" },
+          { phase: "Month 4 (Wks 13–16) · 120 hrs", modules: "Simulated enterprise service desk, CompTIA A+ / ITIL practice tests, employer interviews", tools: "Integrated Helpdesk Simulation Lab + Remote Sandbox", project: "Capstone: 5-day corporate IT helpdesk sprint with RCA logs & asset audit" }
+        ]
+      },
+      {
+        id: "digital", label: "3. Digital Mktg (3.5 mo)", hours: "440 Hours",
+        phases: [
+          { phase: "Month 1 (Wks 1–4) · 120 hrs", modules: "Digital funnels, landing-page CRO, WordPress/Shopify setup, SEO basics, GenAI copy", tools: "WordPress/Shopify, Search Console, Ubersuggest, ChatGPT, Canva", project: "Launch live 5-page D2C/service site with SEO tags & WhatsApp lead capture" },
+          { phase: "Month 2 (Wks 5–8) · 130 hrs", modules: "Meta Ads Manager (pixel/CAPI), Google Search & Shopping Ads, CPC/CTR/CPA/ROAS math", tools: "Meta Business Suite, Google Ads (₹2,500 micro-budget/trainee), CapCut", project: "Run 2 live micro-budget paid campaigns, A/B test 4 creatives, cut CPL" },
+          { phase: "Month 3 (Wks 9–12) · 110 hrs", modules: "GA4 event tracking, GTM, CRM lead sync, email & WhatsApp automation, Looker Studio", tools: "GA4, GTM, Mailchimp/Brevo, Interakt/WATI sandbox, Looker Studio", project: "Build automated lead-to-WhatsApp nurture workflow & 1-page ROAS dashboard" },
+          { phase: "Weeks 13–14 · 80 hrs", modules: "Google Ads & Meta Associate exam prep, portfolio packaging, mock agency pitches", tools: "Personal Portfolio Site + Live Campaign Audit Deck", project: "Capstone: 30-day paid growth strategy & audited report for NCR SME/NGO" }
+        ]
+      },
+      {
+        id: "rcm", label: "4. US Healthcare RCM (3 mo)", hours: "380 Hours",
+        phases: [
+          { phase: "Month 1 (Wks 1–4) · 130 hrs", modules: "US healthcare model (Medicare/Medicaid/Commercial), HIPAA law, US accent & voice neutrality", tools: "Voice & Phonetics Lab (USB headsets, recorder), HIPAA quiz bank", project: "Clear B2+ voice clarity gate & ≥85% on HIPAA privacy assessment" },
+          { phase: "Month 2 (Wks 5–8) · 130 hrs", modules: "EV/BV, CMS-1500/UB-04, ICD-10/CPT overview, EDI 837/835, EOB/ERA interpretation", tools: "OpenEMR / Practice Mgmt Sim, Sample CMS-1500 & EOB packets", project: "Process 50 simulated encounters from registration to payment posting" },
+          { phase: "Month 3 (Wks 9–12) · 120 hrs", modules: "Denial codes (CO-16/29/50, PR-1/2/3), payer IVR, appeals, AR aging buckets, mock drives", tools: "Simulated Dialer & Payer Lab, Excel AR Tracker, AI appeal templates", project: "Capstone: 25 live-simulated US payer AR calls with notes & written appeals" }
+        ]
+      },
+      {
+        id: "ecomm", label: "5. E-Commerce Ops (3 mo)", hours: "360 Hours",
+        phases: [
+          { phase: "Month 1 (Wks 1–4) · 120 hrs", modules: "Marketplace & quick-commerce models, seller KYC/GST, SKU cataloging, A+ content, margins", tools: "Seller Central / Flipkart Seller Hub Sandboxes, Shopify, Canva", project: "Upload 30-SKU mock catalog with HSN codes, GST slabs & margin sheets" },
+          { phase: "Month 2 (Wks 5–8) · 120 hrs", modules: "Fulfilment, dark-store PO/replenishment, SLA/OTIF, couriers, return/RTO reconciliation", tools: "Shiprocket/Unicommerce demo, WMS/Barcode Sim, Excel (VLOOKUP/Pivot)", project: "Audit 500-order settlement sheet to flag payout gaps & RTO leakage" },
+          { phase: "Month 3 (Wks 9–12) · 120 hrs", modules: "Sponsored Product Ads (ACOS/TACOS), seller rating hygiene, shift ops, case interviews", tools: "Marketplace Ad Console Simulators, Excel MIS Dashboards", project: "Capstone: End-to-end launch plan & 30-day ops/P&L audit for NCR D2C brand" }
+        ]
+      }
+    ];
+
+    function wrapLabel(label, maxLen = 16) {
+      if (label.length <= maxLen) return label;
+      const words = label.split(' ');
+      const lines = [];
+      let current = '';
+      words.forEach(w => {
+        if ((current + ' ' + w).trim().length <= maxLen) {
+          current = (current + ' ' + w).trim();
+        } else {
+          if (current) lines.push(current);
+          current = w;
+        }
+      });
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        const panel = document.getElementById('tab-' + target);
+        if (panel) panel.classList.remove('hidden');
+        if (target === 'salary' && window.salaryChartInstance) {
+          window.salaryChartInstance.resize();
+        }
+        if (target === 'overview') {
+          if (window.scoreChartInstance) window.scoreChartInstance.resize();
+          if (window.intentChartInstance) window.intentChartInstance.resize();
+        }
+      });
+    });
+
+    function initOverviewCharts() {
+      const top10 = courses20.slice(0, 10);
+      const ctxScore = document.getElementById('top10ScoreChart').getContext('2d');
+      window.scoreChartInstance = new Chart(ctxScore, {
+        type: 'bar',
+        data: {
+          labels: top10.map(c => wrapLabel(c.short, 16)),
+          datasets: [{
+            label: 'Weighted Score (/100)',
+            data: top10.map(c => c.score),
+            backgroundColor: top10.map(c => c.score >= 82 ? '#0d9488' : c.score >= 78 ? '#1d4ed8' : '#64748b'),
+            borderRadius: 6,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => top10[items[0].dataIndex].name,
+                label: item => `Score: ${item.raw}/100 · Salary: ${top10[item.dataIndex].salary}`
+              }
+            }
+          },
+          scales: {
+            x: { min: 65, max: 92, grid: { color: '#f1f5f9' }, title: { display: true, text: 'Weighted Score (/100)', font: { size: 11 } } },
+            y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+
+      const sectorLabels = ['E-Commerce & Startups', 'Retail', 'Manufacturing', 'FMCG', 'Travel & Hospitality', 'Power & Energy', 'Telecom', 'Media & Ent.'];
+      const sectorVals = [93, 93, 89, 86, 81, 72, 61, 52];
+      const ctxIntent = document.getElementById('sectorIntentChart').getContext('2d');
+      window.intentChartInstance = new Chart(ctxIntent, {
+        type: 'bar',
+        data: {
+          labels: sectorLabels.map(l => wrapLabel(l, 16)),
+          datasets: [{
+            label: 'Employers Planning to Hire Freshers (%)',
+            data: sectorVals,
+            backgroundColor: sectorVals.map(v => v >= 85 ? '#0f172a' : v >= 70 ? '#3b82f6' : '#cbd5e1'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => sectorLabels[items[0].dataIndex],
+                label: item => `${item.raw}% hiring intent (HY2 2026)`
+              }
+            }
+          },
+          scales: {
+            y: { min: 30, max: 100, grid: { color: '#f1f5f9' }, title: { display: true, text: 'Hiring Intent (%)', font: { size: 11 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function initMatrix() {
+      const sectors = [...new Set(courses20.map(c => c.sector))].sort();
+      const sectorFilter = document.getElementById('sectorFilter');
+      sectors.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        sectorFilter.appendChild(opt);
+      });
+
+      const render = () => {
+        const q = document.getElementById('matrixSearch').value.toLowerCase().trim();
+        const sec = sectorFilter.value;
+        const elig = document.getElementById('eligFilter').value;
+        const conf = document.getElementById('confFilter').value;
+
+        const filtered = courses20.filter(c => {
+          const matchQ = !q || c.name.toLowerCase().includes(q) || c.roles.toLowerCase().includes(q) || c.sector.toLowerCase().includes(q);
+          const matchSec = sec === 'ALL' || c.sector === sec;
+          const matchElig = elig === 'ALL' || c.eligTag === elig;
+          const matchConf = conf === 'ALL' || c.conf === conf;
+          return matchQ && matchSec && matchElig && matchConf;
+        });
+
+        document.getElementById('matrixCount').textContent = `Showing ${filtered.length} of ${courses20.length} courses`;
+        const tbody = document.getElementById('matrixBody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-stone-500">No courses match your current filters.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = filtered.map(c => {
+          const confCls = c.conf === 'High' ? 'bg-teal-50 text-teal-800 border-teal-200' : 'bg-amber-50 text-amber-800 border-amber-200';
+          const scoreCls = c.score >= 82 ? 'text-teal-700 font-extrabold' : c.score >= 75 ? 'text-blue-700 font-bold' : 'text-stone-700 font-semibold';
+          const starBadge = c.discovered ? `<span class="ml-1 inline-block px-1.5 py-0.5 text-[10px] font-semibold bg-indigo-50 text-indigo-700 rounded">Discovered</span>` : '';
+          return `
+            <tr class="hover:bg-stone-50/80 transition">
+              <td class="px-3 py-3 font-bold text-slate-900">#${c.rank}</td>
+              <td class="px-3 py-3">
+                <div class="font-semibold text-slate-900">${c.name}${starBadge}</div>
+                <div class="text-[11px] text-stone-500 mt-0.5">${c.roles}</div>
+              </td>
+              <td class="px-3 py-3 text-stone-700">${c.sector}</td>
+              <td class="px-3 py-3 text-stone-600 text-xs">${c.evidence}</td>
+              <td class="px-3 py-3 text-slate-900 font-medium text-xs">${c.salary}</td>
+              <td class="px-3 py-3 text-stone-700 text-xs">${c.elig}</td>
+              <td class="px-3 py-3 text-stone-700 whitespace-nowrap">${c.duration}</td>
+              <td class="px-3 py-3 text-right ${scoreCls}">${c.score.toFixed(1)}</td>
+              <td class="px-3 py-3"><span class="px-2 py-0.5 text-[11px] font-semibold border rounded-full ${confCls}">${c.conf}</span></td>
+            </tr>
+          `;
+        }).join('');
+      };
+
+      ['matrixSearch', 'sectorFilter', 'eligFilter', 'confFilter'].forEach(id => {
+        document.getElementById(id).addEventListener('input', render);
+        document.getElementById(id).addEventListener('change', render);
+      });
+      document.getElementById('resetFilters').addEventListener('click', () => {
+        document.getElementById('matrixSearch').value = '';
+        sectorFilter.value = 'ALL';
+        document.getElementById('eligFilter').value = 'ALL';
+        document.getElementById('confFilter').value = 'ALL';
+        render();
+      });
+      render();
+    }
+
+    function initSalaryLab() {
+      const slider = document.getElementById('ctcSlider');
+      const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+
+      const updateCalc = () => {
+        const lpa = parseFloat(slider.value);
+        const monthlyCtc = (lpa * 100000) / 12;
+        const estBasicCap = Math.min(monthlyCtc * 0.46, 15000);
+        const empPf = Math.min(Math.round(estBasicCap * 0.12), 1800);
+        const grossPreEsic = monthlyCtc - empPf;
+        const isEsic = grossPreEsic <= 21700;
+        const empEsic = isEsic ? Math.round((grossPreEsic / 1.0325) * 0.0325) : 0;
+        const gross = monthlyCtc - empPf - empEsic;
+        const eePf = empPf;
+        const eeEsic = gross <= 21000 ? Math.round(gross * 0.0075) : 0;
+        const inHand = gross - eePf - eeEsic;
+
+        document.getElementById('ctcDisplay').textContent = `₹${lpa.toFixed(2)} LPA`;
+        document.getElementById('calcMonthlyCtc').textContent = fmt(monthlyCtc);
+        document.getElementById('calcEmpPf').textContent = '−' + fmt(empPf);
+        document.getElementById('calcEmpEsic').textContent = empEsic > 0 ? '−' + fmt(empEsic) : '₹0';
+        document.getElementById('calcGross').textContent = fmt(gross);
+        document.getElementById('calcEePf').textContent = '−' + fmt(eePf);
+        document.getElementById('calcEeEsic').textContent = eeEsic > 0 ? '−' + fmt(eeEsic) : '₹0';
+        document.getElementById('calcInHand').textContent = fmt(inHand);
+
+        const badge = document.getElementById('calcBadge');
+        if (inHand >= 20000) {
+          badge.className = 'text-xs font-semibold px-3 py-2 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 mt-2';
+          badge.textContent = "✓ Meets Nokia's ₹20,000+ net monthly in-hand benchmark.";
+        } else {
+          badge.className = 'text-xs font-semibold px-3 py-2 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 mt-2';
+          badge.textContent = `✕ Short of ₹20,000 net in-hand by ${fmt(20000 - inHand)}. Needs ~₹2.85+ LPA CTC.`;
+        }
+      };
+
+      slider.addEventListener('input', updateCalc);
+      document.querySelectorAll('.ctc-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          slider.value = btn.dataset.ctc;
+          updateCalc();
+        });
+      });
+      updateCalc();
+
+      const top10 = courses20.slice(0, 10);
+      const ctx = document.getElementById('salaryRangeChart').getContext('2d');
+      window.salaryChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: top10.map(c => wrapLabel(c.short, 16)),
+          datasets: [{
+            label: 'Typical Monthly CTC Range (₹k)',
+            data: top10.map(c => [c.sMin, c.sMax]),
+            backgroundColor: top10.map(c => c.sMin >= 20 ? '#0d9488' : '#3b82f6'),
+            borderRadius: 6,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => top10[items[0].dataIndex].name,
+                label: item => {
+                  const val = item.raw;
+                  return `Typical range: ₹${val[0]}k – ₹${val[1]}k / month CTC equiv.`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 12,
+              max: 34,
+              grid: { color: '#f1f5f9' },
+              title: { display: true, text: 'Monthly Salary (₹ thousands)', font: { size: 11 } }
+            },
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    function initDeepDive() {
+      const btnWrap = document.getElementById('deepDiveButtons');
+      const card = document.getElementById('deepDiveCard');
+
+      const renderDetail = rank => {
+        const d = top10Details.find(item => item.rank === rank);
+        btnWrap.querySelectorAll('button').forEach(b => {
+          const active = Number(b.dataset.rank) === rank;
+          b.className = active
+            ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition'
+            : 'px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
+        });
+        const tierCls = d.tier.includes('Launch') ? 'bg-teal-100 text-teal-900' : d.tier.includes('Pilot') ? 'bg-amber-100 text-amber-900' : 'bg-stone-200 text-slate-800';
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-stone-200 pb-4 mb-5">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 text-xs font-bold rounded ${tierCls}">${d.tier}</span>
+                <span class="text-xs font-medium text-stone-500">Confidence: ${d.conf}</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-slate-900">#${d.rank} · ${d.title}</h3>
+            </div>
+            <div class="bg-slate-900 text-white rounded-xl px-4 py-2 text-center shrink-0">
+              <div class="text-[10px] uppercase tracking-wider text-stone-300">Rubric Score</div>
+              <div class="text-2xl font-extrabold">${d.score}<span class="text-sm font-normal text-stone-300">/100</span></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-stone-50 rounded-xl p-4 border border-stone-200">
+              <div class="text-xs font-bold uppercase tracking-wide text-stone-500 mb-1">Why Industry Is Hiring</div>
+              <p class="text-stone-700 leading-relaxed">${d.why}</p>
+            </div>
+            <div class="bg-stone-50 rounded-xl p-4 border border-stone-200">
+              <div class="text-xs font-bold uppercase tracking-wide text-stone-500 mb-1">Observed Recruiting Companies</div>
+              <p class="text-stone-700 leading-relaxed">${d.employers}</p>
+            </div>
+            <div class="bg-stone-50 rounded-xl p-4 border border-stone-200">
+              <div class="text-xs font-bold uppercase tracking-wide text-stone-500 mb-1">Typical Fresher Compensation</div>
+              <p class="text-stone-900 font-medium leading-relaxed">${d.salary}</p>
+            </div>
+            <div class="bg-stone-50 rounded-xl p-4 border border-stone-200">
+              <div class="text-xs font-bold uppercase tracking-wide text-stone-500 mb-1">Core Practical Skills</div>
+              <p class="text-stone-700 leading-relaxed">${d.skills}</p>
+            </div>
+          </div>
+          <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm">
+            <span class="font-bold text-amber-900">Placement Challenges & Risks: </span>
+            <span class="text-amber-900/90">${d.risks}</span>
+          </div>
+          <div class="mt-5">
+            <div class="text-xs font-bold uppercase tracking-wide text-stone-500 mb-2">Training Feasibility Snapshot</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg border border-stone-200 bg-white"><div class="text-stone-400">Duration</div><div class="font-semibold text-slate-900 mt-0.5">${d.feas.duration}</div></div>
+              <div class="p-2.5 rounded-lg border border-stone-200 bg-white"><div class="text-stone-400">Education</div><div class="font-semibold text-slate-900 mt-0.5">${d.feas.edu}</div></div>
+              <div class="p-2.5 rounded-lg border border-stone-200 bg-white"><div class="text-stone-400">English</div><div class="font-semibold text-slate-900 mt-0.5">${d.feas.eng}</div></div>
+              <div class="p-2.5 rounded-lg border border-stone-200 bg-white"><div class="text-stone-400">Computer</div><div class="font-semibold text-slate-900 mt-0.5">${d.feas.comp}</div></div>
+              <div class="p-2.5 rounded-lg border border-stone-200 bg-white"><div class="text-stone-400">Math</div><div class="font-semibold text-slate-900 mt-0.5">${d.feas.math}</div></div>
+              <div class="p-2.5 rounded-lg border border-stone-200 bg-white"><div class="text-stone-400">Certification</div><div class="font-semibold text-slate-900 mt-0.5">${d.feas.cert}</div></div>
+              <div class="p-2.5 rounded-lg border border-stone-200 bg-white col-span-2 sm:col-span-1"><div class="text-stone-400">Lab / Tools</div><div class="font-semibold text-slate-900 mt-0.5">${d.feas.lab}</div></div>
+            </div>
+          </div>
+        `;
+      };
+
+      btnWrap.innerHTML = top10Details.map(d => `<button data-rank="${d.rank}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition">#${d.rank} ${d.title.split('(')[0].split(':')[0].trim().slice(0, 22)}</button>`).join('');
+      btnWrap.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => renderDetail(Number(btn.dataset.rank))));
+      renderDetail(1);
+    }
+
+    function initCurricula() {
+      const btnWrap = document.getElementById('curriculumButtons');
+      const panel = document.getElementById('curriculumPanel');
+
+      const renderCurr = id => {
+        const c = curricula5.find(x => x.id === id);
+        btnWrap.querySelectorAll('button').forEach(b => {
+          b.classList.toggle('active', b.dataset.id === id);
+        });
+        panel.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <h3 class="text-base font-bold text-slate-900">${c.label} — Practical Curriculum</h3>
+            <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-blue-50 text-blue-800 border border-blue-200">Total Training: ${c.hours}</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-stone-100 text-stone-700 border-b border-stone-200">
+                  <th class="px-3 py-2.5 font-semibold min-w-[150px]">Phase & Hours</th>
+                  <th class="px-3 py-2.5 font-semibold min-w-[230px]">Core Modules</th>
+                  <th class="px-3 py-2.5 font-semibold min-w-[200px]">Tools, Software & Labs</th>
+                  <th class="px-3 py-2.5 font-semibold min-w-[220px]">Practical Assignment / Capstone</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-100">
+                ${c.phases.map(p => `
+                  <tr class="hover:bg-stone-50">
+                    <td class="px-3 py-3 font-semibold text-slate-900 align-top">${p.phase}</td>
+                    <td class="px-3 py-3 text-stone-700 align-top">${p.modules}</td>
+                    <td class="px-3 py-3 text-blue-900 align-top">${p.tools}</td>
+                    <td class="px-3 py-3 text-stone-800 font-medium align-top">${p.project}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      };
+
+      btnWrap.innerHTML = curricula5.map(c => `<button data-id="${c.id}" class="curriculum-tab px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-300 text-stone-700 hover:bg-stone-100 transition">${c.label}</button>`).join('');
+      btnWrap.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => renderCurr(btn.dataset.id)));
+      renderCurr('sales');
+    }
+
+    initOverviewCharts();
+    initMatrix();
+    initSalaryLab();
+    initDeepDive();
+    initCurricula();
+  </script>
+</body>
+</html>
